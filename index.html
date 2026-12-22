@@ -7,9 +7,9 @@
 <link rel="icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="日常">
-<meta name="theme-color" content="#f7ca3e">
+<meta name="theme-color" content="#8fd6ee">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#1b1914);--ink:light-dark(#1f1c14,#f3eedf);--mute:light-dark(#6a6455,#b0a892);--line:light-dark(#dedacb,#3d392d);--fill:light-dark(#f5f2e6,#292620);--cover:light-dark(#f7ca3e,#e0b02c);--red:light-dark(#b92c1b,#ff8b76);--in:light-dark(#17698a,#7cc4e0)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b1914);--ink:light-dark(#1f1c14,#f3eedf);--mute:light-dark(#6a6455,#b0a892);--line:light-dark(#dedacb,#3d392d);--fill:light-dark(#f5f2e6,#292620);--cover:light-dark(#8fd6ee,#7fb3c8);--red:light-dark(#b92c1b,#ff8b76);--in:light-dark(#17698a,#7cc4e0)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -20,7 +20,12 @@ button{min-height:44px;border:0;background:none;cursor:pointer;padding:0 12px;bo
 :focus-visible{outline:3px solid var(--in);outline-offset:2px}
 .wrap{max-width:1080px;margin:auto;padding-inline:16px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body>
+</style><script>
+// 页面配色：名称, 背景, 色块, 边框, 灰字, 明暗, 顶部
+const BGS=[['纸白','#ffffff','#f5f2e6','#dedacb','#6a6455','light','#8fd6ee'],['奶油','#fcf3dc','#f3e6c4','#dccda4','#655a3f','light','#f3b27a'],['樱粉','#fbe6e4','#f4d3d0','#dfb5b1','#6b4d4b','light','#ec9fa8'],['雾蓝','#e3eef4','#cfe0ea','#aec6d3','#475b67','light','#8ab4d2'],['浅草','#e6efdd','#d4e2c7','#b5c8a4','#4c5b44','light','#a5c887'],['夜墨','#1b1914','#292620','#3d392d','#b0a892','dark','#7fb3c8']];
+const setBg=n=>{const e=document.documentElement,b=BGS.find(x=>x[0]===n);['--bg','--fill','--line','--mute'].forEach((v,i)=>b?e.style.setProperty(v,b[i+1]):e.style.removeProperty(v));b?e.style.setProperty('--cover',b[6]):e.style.removeProperty('--cover');b?e.dataset.theme=b[5]:delete e.dataset.theme;document.querySelector('meta[name=theme-color]').content=b?b[6]:'#8fd6ee'};
+try{setBg(JSON.parse(localStorage.getItem('richang-bg')))}catch{}
+</script></head><body>
 
 <style>
 header{background:var(--cover);color:#1f1c14;padding-block:calc(14px + env(safe-area-inset-top,0px)) 22px}
@@ -50,9 +55,13 @@ fieldset{border:0;margin:0;padding:0;display:flex}
 .seg label:has(:focus-visible){outline:3px solid var(--in)}
 form{display:grid;gap:12px}
 .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.f{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.f{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:4px;font-size:14px;color:var(--mute)}
 .f input,.f select,.f textarea,#q{width:100%;min-height:46px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:16px}
 #amt{font-size:26px;font-weight:600}
+input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;display:block;width:100%;max-width:100%;min-width:0;height:46px}
+input::-webkit-date-and-time-value{text-align:left;margin:0}
+#amt,#cat{height:56px}
+.help{font-size:15px}.help ol{margin:0;padding-left:1.4em;display:grid;gap:6px}
 textarea{resize:vertical}
 .go{background:var(--ink);color:var(--bg);font-weight:600;flex:1;min-height:48px}.go:disabled{opacity:.5;cursor:default}
 .acts{display:flex;gap:8px}
@@ -116,11 +125,25 @@ footer{display:flex;flex-wrap:wrap;gap:8px}footer button{border:1px solid var(--
 #toast button{color:var(--cover);font-weight:600}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) #toast button{color:#7a4b00}}:root[data-theme=dark] #toast button{color:#7a4b00}
 </style>
-<section><h2>重要事项</h2><div id="todos"></div><details id="dd" hidden><summary id="ds"></summary><div id="dones"></div></details></section>
+<section><h2>重要事项</h2><div id="todos"></div><details class="help" id="rh"><summary>第一次用提醒？先做一次设置</summary>
+<ol><li>打开 iPhone 的“快捷指令”，点右上角 +，把名称改成“日常提醒”。</li>
+<li>添加操作“拆分文本”，要拆分的内容选“快捷指令输入”，按“新行”拆分。</li>
+<li>添加“从列表中获取项目”，保持“第一个项目”。这是时间。</li>
+<li>再添加一个“从列表中获取项目”，列表改选“拆分的文本”，“第一个”改成“最后一个”。这是标题。</li>
+<li>添加“添加新提醒事项”：内容选第 4 步的结果，打开“提醒”，时间选第 3 步的结果。</li>
+<li>点完成，回到这里点“加提醒”。第一次会询问权限，请选允许。</li></ol></details><details id="dd" hidden><summary id="ds"></summary><div id="dones"></div></details></section>
 <section><h2 id="lh">本月记录</h2>
 <div class="tools"><input id="q" type="search" placeholder="搜索全部记录" aria-label="搜索全部记录">
 <fieldset class="seg" aria-label="筛选"><label><input type="radio" name="flt" id="f-all" value="" checked>全部</label><label><input type="radio" name="flt" id="f-money" value="money">记账</label><label><input type="radio" name="flt" id="f-note" value="note">日记</label></fieldset></div>
 <div id="list"></div></section>
+<style>
+#bgs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-top:10px}
+#bgs button{padding:6px 0;font-size:14px;display:grid;justify-items:center;gap:6px}
+#bgs i{width:42px;height:42px;border-radius:50%;border:1px solid #8d8671}
+#bgs [aria-pressed=true]{font-weight:600}#bgs [aria-pressed=true] i{outline:3px solid var(--ink);outline-offset:2px}
+#bgm{font-size:14px;color:var(--mute);margin-top:6px}
+</style>
+<section><h2>页面颜色</h2><div id="bgs"></div><p id="bgm"></p></section>
 <footer id="exp" hidden><button id="csv">导出表格（CSV）</button><button id="json">完整备份</button><button id="imp">恢复备份</button><input type="file" id="file" accept=".json" hidden><p id="em" role="status">建议每月做一次完整备份。</p></footer>
 </div></main>
 <div id="toast" role="status" hidden><span id="tt"></span><button id="undo">撤销</button></div>
@@ -150,7 +173,7 @@ const when=e=>{const d=D(e.due),[h,m]=(e.time||'09:00').split(':');d.setHours(h,
 const item=e=>{const m=e.kind==='money',t=e.kind==='todo';let sub='';
  if(m&&e.text)sub=`<small>${esc(e.text)}</small>`;
  if(t&&e.due){const n=Math.round((D(e.due)-D(today()))/864e5);sub=`<small class="${!e.done&&n<=0?'late':''}">${dayName(e.due)}${e.time?' '+e.time:''}${e.done||n===0?'':n>0?' · 还有 '+n+' 天':' · 已过 '+-n+' 天'}</small>`}
- return`<div class="it ${e.done?'done':''}">${t?`<input type="checkbox" data-c="${esc(e.id)}" ${e.done?'checked':''} aria-label="完成：${esc(e.text)}">`:''}<button class="b" data-e="${esc(e.id)}" title="点击编辑"><span class="t">${esc(m?e.cat:e.text)}${sub}</span>${m?`<span class="n ${e.dir==='in'?'in':''}">${e.dir==='in'?'+':'-'}${yen(e.amount)}</span>`:''}</button>${t&&!e.done&&e.due&&when(e)>Date.now()?`<button class="x" data-r="${esc(e.id)}" aria-label="把“${esc(e.text)}”加到日历提醒">加提醒</button>`:''}<button class="x" data-x="${esc(e.id)}">删除</button></div>`};
+ return`<div class="it ${e.done?'done':''}">${t?`<input type="checkbox" data-c="${esc(e.id)}" ${e.done?'checked':''} aria-label="完成：${esc(e.text)}">`:''}<button class="b" data-e="${esc(e.id)}" title="点击编辑"><span class="t">${esc(m?e.cat:e.text)}${sub}</span>${m?`<span class="n ${e.dir==='in'?'in':''}">${e.dir==='in'?'+':'-'}${yen(e.amount)}</span>`:''}</button>${t&&!e.done&&e.due&&when(e)>Date.now()?`<button class="x" data-r="${esc(e.id)}" aria-label="为“${esc(e.text)}”加提醒">加提醒</button>`:''}<button class="x" data-x="${esc(e.id)}">删除</button></div>`};
 const empty=s=>`<p class="empty">${s}</p>`;
 const by=(a,b)=>b.day.localeCompare(a.day)||b.at-a.at;
 
@@ -210,7 +233,10 @@ const save=async(filename,data,type,full)=>{if(!rows.length){$('em').textContent
 const ics=e=>{const t=when(e),f=n=>{const d=new Date(n);return iso(d).replace(/-/g,'')+'T'+p2(d.getHours())+p2(d.getMinutes())+'00'};
  const x=e.text.replace(/\\/g,'\\\\').replace(/[;,]/g,'\\$&').replace(/\r?\n/g,'\\n'),al=g=>['BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+x,'TRIGGER:'+g,'END:VALARM'];
  return['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//richang-jilu//ZH','BEGIN:VEVENT','UID:'+e.id+'@richang-jilu','DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d+/g,''),'DTSTART:'+f(t),'DTEND:'+f(t+18e5),'SUMMARY:'+x,...al('PT0S'),...(t-864e5>Date.now()?al('-P1D'):[]),'END:VEVENT','END:VCALENDAR'].map(l=>{const c=[...l],o=[];while(c.length)o.push(c.splice(0,18).join(''));return o.join('\r\n ')}).join('\r\n')+'\r\n'};
-const remind=async e=>{const f=new File([ics(e)],'提醒.ics',{type:'text/calendar'});
+// iPhone：交给名为“日常提醒”的快捷指令，第一行是时间，第二行是标题
+const remind=async e=>{if(navigator.standalone!==undefined){const a=document.createElement('a');
+  a.href='shortcuts://run-shortcut?name='+encodeURIComponent('日常提醒')+'&input=text&text='+encodeURIComponent(e.due+' '+(e.time||'09:00')+'\n'+e.text.replace(/\s+/g,' '));a.click();return}
+ const f=new File([ics(e)],'提醒.ics',{type:'text/calendar'});
  try{if(navigator.canShare?.({files:[f]})){await navigator.share({files:[f]});return}
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);toast('打开“提醒.ics”，就能加到日历。')}
  catch(x){if(x?.name!=='AbortError')toast('没有打开日历，请再试一次。')}};
@@ -244,9 +270,10 @@ const loadWx=async f=>{if(!city||wxBusy===city.id||(!f&&wx?.id===city.id&&Date.n
   if(city.id===c.id){wx=w;keep('wx',w);drawWx()}}
  catch{if(city.id===c.id){drawWx();$('wm').textContent='现在取不到天气。'+$('wm').textContent}}
  if(wxBusy===c.id)wxBusy=0};
+const ALIAS={东京:'Tokyo',大阪:'Osaka',京都:'Kyoto',横滨:'Yokohama',名古屋:'Nagoya',札幌:'Sapporo',福冈:'Fukuoka',神户:'Kobe',仙台:'Sendai',广岛:'Hiroshima',奈良:'Nara',千叶:'Chiba',埼玉:'Saitama',川崎:'Kawasaki',静冈:'Shizuoka',三岛:'Mishima',金泽:'Kanazawa',冲绳:'Naha',那霸:'Naha',首尔:'Seoul'};
 let found=[];
 $('cf').onsubmit=async e=>{e.preventDefault();const q=$('city').value.trim();if(!q)return;$('hits').innerHTML='';$('wm').textContent='正在查找…';
- try{const j=await api('https://geocoding-api.open-meteo.com/v1/search?count=6&language=zh&name='+encodeURIComponent(q));
+ try{const j=await api('https://geocoding-api.open-meteo.com/v1/search?count=6&language=zh&name='+encodeURIComponent(ALIAS[q.replace(/[市都府]$/,'')]||ALIAS[q]||q));
   found=(j.results||[]).map(x=>({id:+x.id,name:String(x.name),lat:+x.latitude,lon:+x.longitude,sub:[x.admin1,x.country].filter(Boolean).join(' · ')}));
   $('wm').textContent=found.length?'选择你的城市：':'没有找到，换成英文名试试，例如 Tokyo。';
   $('hits').innerHTML=found.map((x,i)=>`<button type="button" data-h="${i}">${esc(x.name)} <small>${esc(x.sub)}</small></button>`).join('')}
@@ -264,6 +291,8 @@ const loadFx=async()=>{if(fx&&Date.now()<fx.next||Date.now()-fxTry<36e5)return;f
   fx={r:q,t:j.time_last_update_unix*1e3,next:Math.max(j.time_next_update_unix*1e3,Date.now()+36e5)};keep('fx',fx);drawFx()}
  catch{if(!navigator.onLine)fxTry=0;if(!fx)$('fm').textContent='现在取不到汇率，请联网后重新打开。'}};
 $('fa').oninput=drawFx;$('ff').onchange=$('ft2').onchange=()=>{keep('pair',[$('ff').value,$('ft2').value]);drawFx()};
+let bg=get('bg',null);const drawBg=()=>{$('bgs').innerHTML=BGS.map(b=>`<button type="button" data-b="${b[0]}" aria-pressed="${b[0]===bg}"><i style="background:linear-gradient(${b[6]} 50%,${b[1]} 50%)"></i>${b[0]}</button>`).join('');$('bgm').textContent=bg?'再点一次“'+bg+'”，恢复为跟随手机的浅色/深色模式。':'现在跟随手机的浅色/深色模式。'};
+$('bgs').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;bg=b.dataset.b===bg?null:b.dataset.b;keep('bg',bg);setBg(bg);drawBg();document.querySelector(`[data-b="${b.dataset.b}"]`).focus({preventScroll:true})};drawBg();
 const fresh=()=>{drawWx();drawFx();loadWx();loadFx()};fresh();addEventListener('online',fresh);document.addEventListener('visibilitychange',()=>{if(!document.hidden)fresh()});
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }</script>
