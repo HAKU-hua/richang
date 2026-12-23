@@ -44,16 +44,20 @@ h1{font-size:19px;font-weight:600}
 <div id="tip" hidden><p class="wrap">请先点 Safari 的分享按钮，选“添加到主屏幕”，再从主屏幕打开开始记录。在这里记的内容不会带到主屏幕的版本里。</p></div>
 
 <style>
-main{display:grid;gap:32px;padding-block:22px 110px}
+main{display:grid;gap:28px;padding-block:28px 110px}
+.card{background:var(--fill);border-radius:18px;padding:20px 16px}
+.card .seg,.card .empty,.card .days div,.card #hits button{background:var(--bg)}
+.card h2{margin-bottom:14px}.card form h2{margin:0}
+.card.on{outline:3px solid var(--in)}
 @media(min-width:820px){main{grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:48px}}
-main>div{display:grid;gap:32px;align-content:start}
+main>div{display:grid;gap:28px;align-content:start}
 fieldset{border:0;margin:0;padding:0;display:flex}
 .seg{background:var(--fill);border-radius:10px;padding:4px}
 .seg label{flex:1;position:relative;text-align:center;min-height:44px;display:grid;place-items:center;border-radius:7px;cursor:pointer}
 .seg input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:pointer}
 .seg label:has(:checked){background:var(--ink);color:var(--bg);font-weight:600}
 .seg label:has(:focus-visible){outline:3px solid var(--in)}
-form{display:grid;gap:12px}
+form{display:grid;gap:16px}
 .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .f{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:4px;font-size:14px;color:var(--mute)}
 .f input,.f select,.f textarea,#q{width:100%;min-height:46px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:16px}
@@ -65,11 +69,12 @@ input::-webkit-date-and-time-value{text-align:left;margin:0}
 textarea{resize:vertical}
 .go{background:var(--ink);color:var(--bg);font-weight:600;flex:1;min-height:48px}.go:disabled{opacity:.5;cursor:default}
 .acts{display:flex;gap:8px}
-#msg{color:var(--red);font-size:15px}
+#msg,#tmsg{color:var(--red);font-size:15px}#msg:empty,#tmsg:empty{display:none}
+#tform{margin-top:22px;padding-top:20px;border-top:1px solid var(--line)}#tform h3{margin:0;font-size:17px}
 </style>
 <style>
-#info{padding-top:10px}
-#info details{border-bottom:1px solid var(--line)}#info summary{color:var(--ink);gap:10px;justify-content:space-between;padding-block:6px}
+#info{display:grid;gap:14px;padding-top:24px}
+#info details{padding-block:6px}#info summary{color:var(--ink);gap:10px;justify-content:space-between;padding-block:6px}
 #info summary::after{content:"展开";flex:none;font-size:14px;color:var(--mute)}#info [open] summary::after{content:"收起"}
 .pad{display:grid;gap:12px;padding:6px 0 16px}.pad>p{font-size:14px;color:var(--mute)}
 .days{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.days div{background:var(--fill);border-radius:8px;padding:10px;font-size:14px}.days b{display:block;font-size:17px;font-weight:600}
@@ -79,36 +84,32 @@ textarea{resize:vertical}
 #info a{color:inherit}
 </style>
 <section id="info" class="wrap" aria-label="天气和汇率">
-<details id="wxd"><summary><span id="wx">天气：点这里设置城市</span></summary><div class="pad"><div class="days" id="days"></div>
+<details id="wxd" class="card"><summary><span id="wx">天气：点这里设置城市</span></summary><div class="pad"><div class="days" id="days"></div>
 <form class="find" id="cf"><label class="f">城市<input id="city" autocomplete="off" placeholder="例如 东京 或 Tokyo"></label><button>查找</button></form><div id="hits"></div>
 <p id="wm" role="status"></p><p>天气数据：<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a></p></div></details>
-<details id="fxd"><summary><span id="fx">汇率：联网后显示</span></summary><div class="pad">
+<details id="fxd" class="card"><summary><span id="fx">汇率：联网后显示</span></summary><div class="pad">
 <label class="f">金额<input id="fa" inputmode="decimal" autocomplete="off" value="1000"></label>
 <div class="row"><label class="f">从<select id="ff"></select></label><label class="f">换成<select id="ft2"></select></label></div>
 <p id="fr" role="status"></p><p id="fm"></p><p><a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates By Exchange Rate API</a>。参考汇率，每天更新一次，与银行和刷卡的实际汇率不同。</p></div></details>
 </section>
 <main class="wrap"><div>
-<form id="form" novalidate>
-<h2 id="ft">记一笔</h2>
-<fieldset class="seg" aria-label="记录类型">
-<label><input type="radio" name="kind" id="k-money" value="money" checked>记账</label>
-<label><input type="radio" name="kind" id="k-todo" value="todo">重要事项</label>
-<label><input type="radio" name="kind" id="k-note" value="note">日记</label></fieldset>
-<div id="money" style="display:grid;gap:12px">
+<section class="card" id="mcard"><form id="form" novalidate>
+<h2 id="ft">记一笔账</h2>
 <fieldset class="seg" aria-label="收支"><label><input type="radio" name="dir" id="d-out" value="out" checked>支出</label><label><input type="radio" name="dir" id="d-in" value="in">收入</label></fieldset>
-<div class="row"><label class="f">金额（¥）<input id="amt" inputmode="decimal" autocomplete="off" placeholder="0"></label><label class="f">分类<select id="cat"></select></label></div></div>
-<label class="f"><span id="tl">备注（可不填）</span><textarea id="text" rows="2" maxlength="5000"></textarea></label>
-<label class="f"><span id="dl">日期（不填就是今天）</span><input type="date" id="date"></label>
-<label class="f" id="tm" hidden><span>提醒时间（不填就是早上 9:00）</span><input type="time" id="time"></label>
+<div class="row"><label class="f">金额（¥）<input id="amt" inputmode="decimal" autocomplete="off" placeholder="0"></label><label class="f">分类<select id="cat"></select></label></div>
+<label class="f">备注（可不填）<textarea id="text" rows="2" maxlength="5000"></textarea></label>
+<label class="f">日期（不填就是今天）<input type="date" id="date"></label>
 <p id="msg" role="status">正在读取记录…</p>
 <div class="acts"><button class="go" id="save" disabled>保存</button><button type="button" id="cancel" hidden>取消编辑</button></div>
-</form>
-<section id="catsec" hidden><h2>钱花在哪里</h2><div id="cats"></div></section>
+</form></section>
+<section class="card" id="catsec" hidden><h2>钱花在哪里</h2><div id="cats"></div></section>
 </div><div>
 
 <style>
 .c{padding:8px 0}.c p{display:flex;justify-content:space-between;gap:12px}.c i{display:block;height:10px;background:var(--cover);border-radius:3px;margin-top:3px}
-.it{display:flex;align-items:center;border-bottom:1px solid var(--line)}
+.it{display:flex;align-items:center;background:var(--bg);border-radius:12px;padding:4px 14px;margin-top:10px}
+.it.todo{flex-wrap:wrap;padding-top:8px}.it .do{width:100%;display:flex;gap:8px;justify-content:flex-end;border-top:1px solid var(--line);margin-top:4px;padding-block:4px}.it .do .x{padding:0 12px;font-size:15px}.it .do [data-r]{color:var(--in);font-weight:600;margin-right:auto;padding-left:0}
+.it div.b{cursor:default}
 .it .b{flex:1;display:flex;gap:12px;justify-content:space-between;align-items:baseline;text-align:left;padding:11px 0;border-radius:4px}
 .it .t{white-space:pre-wrap;overflow-wrap:anywhere}.it small{display:block;font-size:14px;color:var(--mute)}
 .it .n{flex:none;max-width:50%;overflow-wrap:anywhere;font-weight:600;font-size:18px}.it .n.in{color:var(--in)}
@@ -116,26 +117,32 @@ textarea{resize:vertical}
 .it input{width:24px;height:24px;margin:10px 14px 10px 0;accent-color:var(--red);flex:none}
 .done .t{text-decoration:line-through;color:var(--mute)}
 .x{flex:none;color:var(--mute);font-size:14px;padding:0 0 0 14px}
-.day{font-size:14px;color:var(--mute);padding-top:18px}
-.empty{background:var(--fill);border-radius:10px;padding:20px;margin-top:12px;color:var(--mute)}
+.day{font-size:14px;color:var(--mute);padding-top:22px}
+.empty{border-radius:12px;padding:20px;color:var(--mute)}
 summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--mute)}
 .tools{display:grid;gap:10px;margin-top:10px}
-footer{display:flex;flex-wrap:wrap;gap:8px}footer button{border:1px solid var(--line)}footer p{width:100%;font-size:14px;color:var(--mute)}
+footer{display:flex;flex-wrap:wrap;gap:10px}footer h2{width:100%}footer button{border:1px solid var(--line)}footer p{width:100%;font-size:14px;color:var(--mute)}
 #toast{position:fixed;left:16px;right:16px;bottom:calc(18px + env(safe-area-inset-bottom,0px));max-width:420px;margin:auto;background:var(--ink);color:var(--bg);border-radius:10px;padding:6px 8px 6px 16px;display:flex;align-items:center;justify-content:space-between;min-height:56px;z-index:5}
 #toast button{color:var(--cover);font-weight:600}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) #toast button{color:#7a4b00}}:root[data-theme=dark] #toast button{color:#7a4b00}
 </style>
-<section><h2>重要事项</h2><div id="todos"></div><details class="help" id="rh"><summary>第一次用提醒？先做一次设置</summary>
+<section class="card" id="tcard"><h2 id="th">重要事项</h2><div id="todos"></div><details id="dd" open hidden><summary id="ds"></summary><div id="dones"></div></details>
+<form id="tform" novalidate><h3 id="tt2">新建重要事项</h3>
+<label class="f">什么事<textarea id="ttext" rows="2" maxlength="5000"></textarea></label>
+<label class="f">日期或截止日（可不填）<input type="date" id="tdate"></label>
+<label class="f">提醒时间（不填就是早上 9:00）<input type="time" id="time"></label>
+<p id="tmsg" role="status"></p>
+<div class="acts"><button class="go" id="tsave" disabled>保存事项</button><button type="button" id="tcancel" hidden>取消编辑</button></div></form><details class="help" id="rh"><summary>第一次用提醒？先做一次设置</summary>
 <ol><li>打开 iPhone 的“快捷指令”，点右上角 +，把名称改成“日常提醒”。</li>
 <li>添加操作“拆分文本”，要拆分的内容选“快捷指令输入”，按“新行”拆分。</li>
 <li>添加“从列表中获取项目”，保持“第一个项目”。这是时间。</li>
 <li>再添加一个“从列表中获取项目”，列表改选“拆分的文本”，“第一个”改成“最后一个”。这是标题。</li>
 <li>添加“添加新提醒事项”：内容选第 4 步的结果，打开“提醒”，时间选第 3 步的结果。</li>
-<li>点完成，回到这里点“加提醒”。第一次会询问权限，请选允许。</li></ol></details><details id="dd" hidden><summary id="ds"></summary><div id="dones"></div></details></section>
-<section><h2 id="lh">本月记录</h2>
-<div class="tools"><input id="q" type="search" placeholder="搜索全部记录" aria-label="搜索全部记录">
-<fieldset class="seg" aria-label="筛选"><label><input type="radio" name="flt" id="f-all" value="" checked>全部</label><label><input type="radio" name="flt" id="f-money" value="money">记账</label><label><input type="radio" name="flt" id="f-note" value="note">日记</label></fieldset></div>
-<div id="list"></div></section>
+<li>点完成，回到这里点“加提醒”。第一次会询问权限，请选允许。</li></ol></details></section>
+<section class="card"><h2 id="lh">本月账目</h2>
+<div class="tools"><input id="q" type="search" placeholder="搜索账目和重要事项" aria-label="搜索账目和重要事项">
+<fieldset class="seg" aria-label="筛选"><label><input type="radio" name="flt" id="f-all" value="" checked>全部</label><label><input type="radio" name="flt" id="f-out" value="out">支出</label><label><input type="radio" name="flt" id="f-in" value="in">收入</label></fieldset></div>
+<div id="list"></div><details id="nd" hidden><summary id="ns"></summary><div id="notes"></div></details></section>
 <style>
 #bgs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-top:10px}
 #bgs button{padding:6px 0;font-size:14px;display:grid;justify-items:center;gap:6px}
@@ -143,8 +150,8 @@ footer{display:flex;flex-wrap:wrap;gap:8px}footer button{border:1px solid var(--
 #bgs [aria-pressed=true]{font-weight:600}#bgs [aria-pressed=true] i{outline:3px solid var(--ink);outline-offset:2px}
 #bgm{font-size:14px;color:var(--mute);margin-top:6px}
 </style>
-<section><h2>页面颜色</h2><div id="bgs"></div><p id="bgm"></p></section>
-<footer id="exp" hidden><button id="csv">导出表格（CSV）</button><button id="json">完整备份</button><button id="imp">恢复备份</button><input type="file" id="file" accept=".json" hidden><p id="em" role="status">建议每月做一次完整备份。</p></footer>
+<section class="card"><h2>页面颜色</h2><div id="bgs"></div><p id="bgm"></p></section>
+<footer class="card" id="exp" hidden><h2>备份</h2><button id="csv">导出表格（CSV）</button><button id="json">完整备份</button><button id="imp">恢复备份</button><input type="file" id="file" accept=".json" hidden><p id="em" role="status">建议每月做一次完整备份。</p></footer>
 </div></main>
 <div id="toast" role="status" hidden><span id="tt"></span><button id="undo">撤销</button></div>
 
@@ -158,22 +165,23 @@ const D=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
 const dayName=s=>{const d=D(s);return(d.getFullYear()!==new Date().getFullYear()?d.getFullYear()+'年':'')+(d.getMonth()+1)+'月'+d.getDate()+'日 周'+'日一二三四五六'[d.getDay()]+(s===today()?' · 今天':'')};
 const radio=n=>document.querySelector(`input[name=${n}]:checked`).value;
 const pick=(n,v)=>{const e=document.querySelector(`input[name=${n}][value="${v}"]`);if(e)e.checked=true};
-let rows=[],month=today().slice(0,7),edit=null,db=null,loaded=false,last=null,timer=0,busy=false,cur=month;
+let rows=[],month=today().slice(0,7),edit=null,tedit=null,lost=0,db=null,loaded=false,last=null,timer=0,busy=false,cur=month;
 
-const form=()=>{const k=radio('kind'),o=CATS[radio('dir')],c=$('cat').value;
- $('money').hidden=k!=='money';
+const form=()=>{const o=CATS[radio('dir')],c=$('cat').value;
  $('cat').innerHTML=o.map(x=>`<option>${x}</option>`).join('');if(o.includes(c))$('cat').value=c;
- $('ft').textContent=edit?'编辑'+NAME[k]:{money:'记一笔',todo:'记一件重要的事',note:'写点什么'}[k];
- $('tl').textContent={money:'备注（可不填）',todo:'什么事',note:'内容'}[k];
- $('dl').textContent=k==='todo'?'日期或截止日（可不填）':'日期（不填就是今天）';
- $('tm').hidden=k!=='todo';$('text').rows=k==='note'?5:2;$('cancel').hidden=!edit;$('save').textContent=edit?'保存修改':'保存'};
-const clear=()=>{edit=null;$('amt').value=$('text').value=$('date').value=$('time').value='';form()};
+ $('ft').textContent=edit?'正在编辑这笔账':'记一笔账';$('cancel').hidden=!edit;$('save').textContent=edit?'保存修改':'保存';$('mcard').classList.toggle('on',!!edit);
+ $('tt2').textContent=tedit?'正在编辑这件事':'新建重要事项';$('tcancel').hidden=!tedit;$('tsave').textContent=tedit?'保存修改':'保存事项';$('tcard').classList.toggle('on',!!tedit)};
+const clear=()=>{edit=null;$('amt').value=$('text').value=$('date').value='';form()};
+const tclear=()=>{tedit=null;$('ttext').value=$('tdate').value=$('time').value='';form()};
 
 const when=e=>{const d=D(e.due),[h,m]=(e.time||'09:00').split(':');d.setHours(h,m);return+d};
 const item=e=>{const m=e.kind==='money',t=e.kind==='todo';let sub='';
  if(m&&e.text)sub=`<small>${esc(e.text)}</small>`;
  if(t&&e.due){const n=Math.round((D(e.due)-D(today()))/864e5);sub=`<small class="${!e.done&&n<=0?'late':''}">${dayName(e.due)}${e.time?' '+e.time:''}${e.done||n===0?'':n>0?' · 还有 '+n+' 天':' · 已过 '+-n+' 天'}</small>`}
- return`<div class="it ${e.done?'done':''}">${t?`<input type="checkbox" data-c="${esc(e.id)}" ${e.done?'checked':''} aria-label="完成：${esc(e.text)}">`:''}<button class="b" data-e="${esc(e.id)}" title="点击编辑"><span class="t">${esc(m?e.cat:e.text)}${sub}</span>${m?`<span class="n ${e.dir==='in'?'in':''}">${e.dir==='in'?'+':'-'}${yen(e.amount)}</span>`:''}</button>${t&&!e.done&&e.due&&when(e)>Date.now()?`<button class="x" data-r="${esc(e.id)}" aria-label="为“${esc(e.text)}”加提醒">加提醒</button>`:''}<button class="x" data-x="${esc(e.id)}">删除</button></div>`};
+ const id=esc(e.id),tx=`<span class="t">${esc(m?e.cat:e.text)}${sub}</span>`;
+ if(m)return`<div class="it"><button class="b" data-e="${id}" title="点击编辑">${tx}<span class="n ${e.dir==='in'?'in':''}">${e.dir==='in'?'+':'-'}${yen(e.amount)}</span></button><button class="x" data-x="${id}">删除</button></div>`;
+ if(!t)return`<div class="it"><div class="b"><span class="t">${esc(e.text)}<small>${dayName(e.day)}</small></span></div><button class="x" data-x="${id}">删除</button></div>`;
+ return`<div class="it todo ${e.done?'done':''}"><input type="checkbox" data-c="${id}" ${e.done?'checked':''} aria-label="完成：${esc(e.text)}"><div class="b">${tx}</div><div class="do">${!e.done&&e.due&&when(e)>Date.now()?`<button class="x" data-r="${id}">加提醒</button>`:''}<button class="x" data-e="${id}">编辑</button><button class="x" data-x="${id}">删除</button></div></div>`};
 const empty=s=>`<p class="empty">${s}</p>`;
 const by=(a,b)=>b.day.localeCompare(a.day)||b.at-a.at;
 
@@ -184,46 +192,52 @@ const draw=()=>{const[y,m]=month.split('-').map(Number);$('mon').textContent=y+'
  $('catsec').hidden=!gs.length;$('cats').innerHTML=gs.map(([c,v])=>`<div class="c"><p><span>${esc(c)}</span><span>${yen(v)} · ${Math.round(v/o*100)}%</span></p><i style="width:${v/gs[0][1]*100}%"></i></div>`).join('');
  const td=rows.filter(e=>e.kind==='todo'),op=td.filter(e=>!e.done).sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999')||a.at-b.at),dn=td.filter(e=>e.done).sort(by);
  $('todos').innerHTML=op.map(item).join('')||empty(loaded?'没有待处理的事。考试、缴费、约定都可以记在这里，会按日期排好。':'正在读取…');
- $('dd').hidden=!dn.length;$('ds').textContent='已完成 '+dn.length+' 件';$('dones').innerHTML=dn.map(item).join('');
+ $('dd').hidden=!dn.length;$('ds').textContent='已完成 '+dn.length+' 件（点方框可以恢复）';$('th').textContent='重要事项'+(op.length?'（'+op.length+' 件待办）':'')+(lost?' · 有 '+lost+' 条无法显示，请先做完整备份':'');
+ const nt=rows.filter(e=>e.kind==='note').sort(by);$('nd').hidden=!nt.length;$('ns').textContent='以前的日记 '+nt.length+' 条';$('notes').innerHTML=nt.map(item).join('');$('dones').innerHTML=dn.map(item).join('');
  const q=$('q').value.trim().toLowerCase(),f=radio('flt');
- const ls=rows.filter(e=>(!f||e.kind===f)&&(q?[e.text,e.cat,e.amount,e.day,e.due].join(' ').toLowerCase().includes(q):e.kind!=='todo'&&e.day.startsWith(month))).sort(by);
- $('lh').textContent=q?'搜索结果 '+ls.length+' 条':m+'月记录';let d='';
- $('list').innerHTML=ls.map(e=>(e.day!==d?`<p class="day">${dayName(d=e.day)}</p>`:'')+item(e)).join('')||empty(!loaded?'正在读取…':q?'没有找到，换个词试试。':'这个月还没有记录，先记下今天的第一笔吧。')};
+ const ls=rows.filter(e=>e.kind!=='note'&&(!f||e.dir===f)&&(q?[e.text,e.cat,e.amount,e.day,e.due].join(' ').toLowerCase().includes(q):e.kind!=='todo'&&e.day.startsWith(month))).sort(by);
+ $('lh').textContent=q?'搜索结果 '+ls.length+' 条':m+'月账目';let d='';
+ $('list').innerHTML=ls.map(e=>(e.day!==d?`<p class="day">${dayName(d=e.day)}</p>`:'')+item(e)).join('')||empty(!loaded?'正在读取…':q?'没有找到，换个词试试。':'这个月还没有账目，先记下今天的第一笔吧。')};
 
 // 数据保存在这台设备的 IndexedDB 里
 const open=()=>new Promise((ok,no)=>{const q=indexedDB.open('richang-jilu',1);q.onupgradeneeded=()=>q.result.createObjectStore('rows',{keyPath:'id'});q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
-const load=()=>new Promise((ok,no)=>{const q=db.transaction('rows').objectStore('rows').getAll();q.onsuccess=()=>{rows=q.result.filter(valid);draw();ok()};q.onerror=()=>no(q.error)});
-const write=f=>new Promise((ok,no)=>{const t=db.transaction('rows','readwrite');f(t.objectStore('rows'));t.oncomplete=()=>ok();t.onerror=t.onabort=()=>no(t.error)}).then(load);
-const put=e=>write(s=>s.put(e)),del=id=>write(s=>s.delete(id));
+const fix=e=>e&&e.time?{...e,time:String(e.time).slice(0,5)}:e; // iPhone 有时给出带秒的时间
+const again=async f=>{try{return await f()}catch{try{db.close()}catch{}db=await open();return f()}}; // 切到后台后连接可能断开，重连再试一次
+const load=()=>again(()=>new Promise((ok,no)=>{const q=db.transaction('rows').objectStore('rows').getAll();q.onsuccess=()=>{const a=q.result.map(fix);rows=a.filter(valid);lost=a.length-rows.length;draw();ok()};q.onerror=()=>no(q.error)}));
+const write=f=>again(()=>new Promise((ok,no)=>{const t=db.transaction('rows','readwrite',{durability:'strict'});f(t.objectStore('rows'));t.oncomplete=()=>ok();t.onerror=t.onabort=()=>no(t.error)})).then(load);
+const put=async e=>{await write(s=>s.put(e));if(!rows.some(x=>x.id===e.id))throw Error('lost')},del=id=>write(s=>s.delete(id));
 const toast=(t,u)=>{last=u;$('tt').textContent=t;$('undo').hidden=!u;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,6000)};
 const fail=()=>toast('没有保存成功，请重试；手机空间不足时也会这样。');
 const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 
+const store=async(e,old,btn,reset,msg)=>{busy=true;btn.disabled=true;
+ try{await put(e);reset();draw();toast(msg,old?()=>put(old):null);busy=false;btn.disabled=false;return true}catch{fail()}
+ busy=false;btn.disabled=false};
 $('form').onsubmit=async ev=>{ev.preventDefault();if(!loaded||busy)return;
- const k=radio('kind'),old=rows.find(e=>e.id===edit),text=$('text').value.trim(),date=$('date').value;
- const e={id:edit||nid(),kind:k,text,at:old?.at??Date.now(),day:k==='todo'?(old?.day||today()):(date||today())};
- if(k==='money'){const n=Math.round(Number($('amt').value.normalize('NFKC').replace(/[,，¥\s]/g,''))*100)/100;
-  if(!(n>0&&n<1e12)){$('msg').textContent='请填写大于 0 的金额。';$('amt').focus();return}
-  Object.assign(e,{amount:n,dir:radio('dir'),cat:$('cat').value})}
- else if(!text){$('msg').textContent='请先写下内容。';$('text').focus();return}
- if(k==='todo')Object.assign(e,{due:date,time:date?$('time').value:'',done:old?.done||false});
- $('msg').textContent='';busy=true;$('save').disabled=true;
- try{await put(e);if(k!=='todo')month=e.day.slice(0,7);const was=edit;clear();draw();toast(was?'已保存修改':'已记下',was&&old?()=>put(old):()=>del(e.id))}catch{fail()}
- busy=false;$('save').disabled=false};
-$('cancel').onclick=()=>{clear();$('msg').textContent=''};
-document.addEventListener('change',e=>{if(/^(kind|dir)$/.test(e.target.name))form();if(e.target.name==='flt')draw();
- const c=e.target.dataset?.c;if(c){const r=rows.find(x=>x.id===c);if(r)put({...r,done:e.target.checked}).then(()=>toast(r.done?'已恢复':'已完成',()=>put(r)),()=>{fail();draw()})}});
+ const old=rows.find(e=>e.id===edit),n=Math.round(Number($('amt').value.normalize('NFKC').replace(/[,，¥\s]/g,''))*100)/100;
+ if(!(n>0&&n<1e12)){$('msg').textContent='请填写大于 0 的金额。';$('amt').focus();return}
+ $('msg').textContent='';const e={id:old?.id||nid(),kind:'money',text:$('text').value.trim(),at:old?.at??Date.now(),day:$('date').value||today(),amount:n,dir:radio('dir'),cat:$('cat').value};
+ await store(e,old,$('save'),()=>{month=e.day.slice(0,7);clear()},old?'已保存修改':'已记下这笔账')};
+$('tform').onsubmit=async ev=>{ev.preventDefault();if(!loaded||busy)return;
+ const old=rows.find(e=>e.id===tedit),text=$('ttext').value.trim(),due=$('tdate').value;
+ if(!text){$('tmsg').textContent='请先写下是什么事。';$('ttext').focus();return}
+ if(!due&&$('time').value){$('tmsg').textContent='填了提醒时间，还需要选日期。';return}
+ $('tmsg').textContent='';const e={id:old?.id||nid(),kind:'todo',text,at:old?.at??Date.now(),day:old?.day||today(),due,time:due?$('time').value.slice(0,5):'',done:old?.done||false};
+ if(await store(e,old,$('tsave'),tclear,old?'已保存修改':'已加入重要事项'))document.querySelector(`#tcard [data-e="${e.id}"]`)?.closest('.it').scrollIntoView({block:'center'})};
+$('cancel').onclick=()=>{clear();$('msg').textContent=''};$('tcancel').onclick=()=>{tclear();$('tmsg').textContent=''};
+document.addEventListener('change',e=>{if(e.target.name==='dir')form();if(e.target.name==='flt')draw();
+ const c=e.target.dataset?.c;if(c){const r=rows.find(x=>x.id===c);if(r)put({...r,done:e.target.checked}).then(()=>toast(r.done?'已恢复为待办':'已移到下方“已完成”',()=>put(r)),()=>{fail();draw()})}});
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-e],[data-x],[data-r]');if(!b)return;const r=rows.find(x=>x.id===(b.dataset.e||b.dataset.x||b.dataset.r));if(!r)return;if(b.dataset.r){remind(r);return}
- if(b.dataset.x){del(r.id).then(()=>{if(edit===r.id)clear();toast('已删除',()=>put(r))},fail);return}
- edit=r.id;pick('kind',r.kind);if(r.kind==='money')pick('dir',r.dir);form();
- $('amt').value=r.amount??'';if(r.cat){if(![...$('cat').options].some(o=>o.value===r.cat))$('cat').add(new Option(r.cat));$('cat').value=r.cat}
- $('text').value=r.text;$('date').value=r.kind==='todo'?r.due||'':r.day;$('time').value=r.time||'';$('msg').textContent='';$('form').scrollIntoView({block:'start'});$('text').focus({preventScroll:true})});
+ if(b.dataset.x){del(r.id).then(()=>{if(edit===r.id)clear();if(tedit===r.id)tclear();toast('已删除',()=>put(r))},fail);return}
+ if(r.kind==='todo'){tedit=r.id;form();$('ttext').value=r.text;$('tdate').value=r.due||'';$('time').value=r.time||'';$('tmsg').textContent='';$('tform').scrollIntoView({block:'center'});return}
+ edit=r.id;pick('dir',r.dir);form();$('amt').value=r.amount;if(![...$('cat').options].some(o=>o.value===r.cat))$('cat').add(new Option(r.cat));$('cat').value=r.cat;
+ $('text').value=r.text;$('date').value=r.day;$('msg').textContent='';$('mcard').scrollIntoView({block:'start'})});
 $('undo').onclick=()=>{const u=last;$('toast').hidden=true;if(u)u().catch(fail)};
 $('q').oninput=draw;
 const mv=n=>{const[y,m]=month.split('-').map(Number);month=iso(new Date(y,m-1+n,1)).slice(0,7);draw()};$('prev').onclick=()=>mv(-1);$('next').onclick=()=>mv(1);
 
 const age=()=>{let t=0;try{t=+localStorage.getItem('richang-backup')}catch{}$('em').textContent=t?'上次完整备份：'+dayName(iso(new Date(t)))+'。':'还没有做过完整备份。记录只在这台手机里，建议每月备份一次。'};
-const save=async(filename,data,type,full)=>{if(!rows.length){$('em').textContent='还没有记录可以导出。';return}
+const save=async(filename,data,type,full)=>{if(!rows.length&&!lost){$('em').textContent='还没有记录可以导出。';return}
  const f=new File([data],filename,{type});
  try{if(navigator.canShare?.({files:[f]}))await navigator.share({files:[f]});
   else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}
@@ -247,12 +261,12 @@ $('imp').onclick=()=>$('file').click();
 const okDay=s=>typeof s==='string'&&/^\d{4}-\d\d-\d\d$/.test(s);
 const valid=e=>e&&/^[a-z0-9]{6,40}$/.test(e.id)&&NAME[e.kind]&&okDay(e.day)&&Number.isFinite(e.at)&&typeof e.text==='string'&&(e.kind!=='money'||e.amount>0&&typeof e.amount==='number'&&CATS[e.dir]&&typeof e.cat==='string')&&(!e.due||okDay(e.due))&&(!e.time||/^\d\d:\d\d$/.test(e.time));
 $('file').onchange=async()=>{const f=$('file').files[0];$('file').value='';if(!f||!loaded)return;let n=0;
- try{const a=JSON.parse(await f.text()).rows.filter(valid),have=new Set(rows.map(e=>e.id)),add=a.filter(e=>!have.has(e.id));
+ try{const a=JSON.parse(await f.text()).rows.map(fix).filter(valid),have=new Set(rows.map(e=>e.id)),add=a.filter(e=>!have.has(e.id));
   await write(s=>add.forEach(e=>s.put(e)));n=add.length;
   $('em').textContent=`已恢复 ${n} 条，已有的记录没有改动。`}catch{$('em').textContent='无法读取这个文件，请选择从这里导出的完整备份。'}};
-document.addEventListener('visibilitychange',()=>{if(document.hidden||!loaded)return;const n=today().slice(0,7);if(month===cur)month=n;cur=n;draw()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden||!loaded)return;const n=today().slice(0,7);if(month===cur)month=n;cur=n;load().catch(()=>{})});
 form();draw();$('tip').hidden=navigator.standalone!==false;
-open().then(async d=>{db=d;loaded=true;await load();$('msg').textContent='';$('save').disabled=false;$('exp').hidden=false;age();navigator.storage?.persist?.().catch(()=>{})}).catch(()=>{loaded=false;$('msg').textContent='无法打开本机存储。请关闭无痕浏览后重新打开。'});
+open().then(async d=>{db=d;loaded=true;await load();$('msg').textContent='';$('save').disabled=$('tsave').disabled=false;$('exp').hidden=false;age();navigator.storage?.persist?.().catch(()=>{})}).catch(()=>{loaded=false;$('msg').textContent='无法打开本机存储。请关闭无痕浏览后重新打开。'});
 // 天气和汇率：联网时更新，断网时显示上次的数据
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem('richang-'+k))??d}catch{return d}},keep=(k,v)=>{try{localStorage.setItem('richang-'+k,JSON.stringify(v))}catch{}};
 const api=async u=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);try{const r=await fetch(u,{signal:c.signal,cache:'no-store'});if(!r.ok)throw Error(r.status);return await r.json()}finally{clearTimeout(t)}};

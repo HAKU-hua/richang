@@ -1,5 +1,5 @@
-// 每次修改 index.html 后，把 v13 改成 v14、v15……手机才会更新
-const CACHE = 'richang-jilu-v13';
+// 每次修改 index.html 后，把 v14 改成 v15、v16……手机才会更新
+const CACHE = 'richang-jilu-v14';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
